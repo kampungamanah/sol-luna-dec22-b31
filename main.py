@@ -76,7 +76,7 @@ def realised_vol(history):
     rets = [
         math.log(history[i] / history[i - 1])
         for i in range(max(1, len(history) - VOL_WINDOW), len(history))
-        if history[i - 1] > 0
+        if history[i - 1] > 0 and history[i] > 0
     ]
     if not rets:
         return 0.01
@@ -122,8 +122,10 @@ class LunaCleanHour:
         for fill in fills:
             if fill.get("status") != "filled":
                 continue
+            symbol = fill.get("symbol")
+            if symbol not in self.qty_scale:
+                continue  # ignore fills for symbols outside the hello set
             self.fills += 1
-            symbol = fill["symbol"]
             if fill["side"] == "buy":
                 qty = int(fill["qty"]) / (10 ** self.qty_scale[symbol])
                 notional = int(fill["notional_quote_units"]) / 1_000_000.0
